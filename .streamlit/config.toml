@@ -1,0 +1,75 @@
+# ScamSentry AI theme: "Editorial case file".
+# In plain words: Streamlit reads this file when the app starts. It sets a few server and privacy options and
+# defines the colours and fonts of Streamlit's own widgets. Finer styling lives in assets/app.css.
+# Restart Streamlit after editing this file.
+
+# Server: serve the files in ./static (the bundled fonts), so the app does not need fonts from the internet.
+[server]
+enableStaticServing = true          # serves ./static at app/static/... (self-hosted fonts work offline)
+
+# Browser: do not send anonymous usage statistics to Streamlit.
+[browser]
+gatherUsageStats = false
+
+# Client: keep Streamlit's top-right menu minimal.
+[client]
+toolbarMode = "minimal"
+
+# Theme: base colours, corner rounding and fonts for Streamlit's own widgets. The colour codes match the
+# variables at the top of assets/app.css.
+[theme]
+base = "light"
+primaryColor = "#16140F"            # ink: selected segment, toggle, focus. The vermilion CTA is applied in assets/app.css
+backgroundColor = "#F4F1EA"         # paper
+secondaryBackgroundColor = "#ECE7DC" # well
+textColor = "#16140F"
+linkColor = "#16140F"
+linkUnderline = true
+borderColor = "#D5D2CB"             # rule (decorative); form fields get the darker --field border in CSS
+dataframeBorderColor = "#D5D2CB"
+dataframeHeaderBackgroundColor = "#ECE7DC"
+showWidgetBorder = true
+baseRadius = "2px"
+buttonRadius = "2px"
+font = "Newsreader, serif"
+headingFont = "Newsreader, serif"
+codeFont = "IBM Plex Mono, monospace"
+codeBackgroundColor = "#ECE7DC"
+redColor = "#C8361F"
+orangeColor = "#875A00"
+yellowColor = "#875A00"
+greenColor = "#2E6A3B"
+blueColor = "#2D5C88"
+violetColor = "#5C574C"             # neutralise built-in violet: no purple anywhere
+grayColor = "#5C574C"
+
+# Font files: where the browser downloads each self-hosted font (the four files in static/fonts).
+[[theme.fontFaces]]
+family = "Newsreader"
+url = "app/static/fonts/Newsreader-Variable.ttf"
+weight = "200 800"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Newsreader"
+url = "app/static/fonts/Newsreader-Italic-Variable.ttf"
+weight = "200 800"
+style = "italic"
+
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/fonts/IBMPlexMono-Regular.ttf"
+weight = "400"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "IBM Plex Mono"
+url = "app/static/fonts/IBMPlexMono-Medium.ttf"
+weight = "500"
+style = "normal"
+
+# Sidebar: a slightly darker background than the main page.
+[theme.sidebar]
+backgroundColor = "#ECE7DC"
+secondaryBackgroundColor = "#F4F1EA"
+borderColor = "#D5D2CB"

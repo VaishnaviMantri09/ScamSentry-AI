@@ -1,0 +1,379 @@
+/* ScamSentry AI — "Editorial case file" styles.
+   In plain words: this stylesheet gives the app its look. app.py reads this file and adds it to every page.
+   The first part restyles Streamlit's own widgets (buttons, text boxes, tabs, menus) to match the design.
+   The second part styles the HTML pieces built by ui/components.py; each piece sits inside <div class="ss">,
+   so those rules never leak into Streamlit's own widgets. Colours and fonts are defined once as variables
+   just below and reused everywhere.
+   Fonts are self-hosted via .streamlit/config.toml [[theme.fontFaces]]. No Inter, no gradients, no purple. */
+
+/* Design tokens: the paper, ink and status colours and the two font families used throughout. */
+:root{
+  --paper:#F4F1EA; --sheet:#FBF9F4; --well:#ECE7DC;
+  --ink:#16140F; --ink-2:#5C574C; --ink-3:#8A8478;
+  --rule:rgba(22,20,15,.14); --field:#8C8579;
+  --accent:#C8361F; --critical:#8E1F12; --warn:#875A00; --ok:#2E6A3B; --info:#2D5C88;
+  --serif:"Newsreader",serif; --mono:"IBM Plex Mono",monospace;
+}
+
+/* ---------------------------------------------------------------- Streamlit shell */
+/* Page background, the width of the main column, the sidebar border and a clearly visible keyboard-focus
+   outline. */
+.stApp{background:var(--paper);color:var(--ink)}
+[data-testid="stDecoration"]{display:none}
+[data-testid="stHeader"]{background:var(--paper)}
+[data-testid="stMainBlockContainer"]{max-width:1240px;padding:2.25rem clamp(20px,4vw,48px) 7rem}
+[data-testid="stHeaderActionElements"]{display:none}           /* heading anchor-link icons */
+[data-testid="stSidebar"]{border-right:1px solid var(--rule)}
+[data-testid="stSidebarContent"]{padding-top:.5rem}
+::selection{background:var(--ink);color:var(--paper)}
+a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ink)!important;outline-offset:3px!important;box-shadow:none!important}
+
+/* Widget labels: small uppercase monospace text above each input. Captions use the softer ink colour. */
+[data-testid="stWidgetLabel"] p{font-family:var(--mono);font-weight:500;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+[data-testid="stCaptionContainer"],[data-testid="stCaptionContainer"] p{color:var(--ink-2)!important;opacity:1!important}
+
+/* Buttons: primary = red-filled (for example Investigate), secondary = outlined, tertiary = an underlined text
+   link.
+   Disabled buttons are greyed out. The delete buttons in History and in the confirmation dialog use the dark red. */
+.stButton button,.stDownloadButton button,.stFormSubmitButton button{border-radius:2px;min-height:44px;padding:0 20px;box-shadow:none;transition:none}
+.stButton button p,.stDownloadButton button p,.stFormSubmitButton button p{font-family:var(--mono);font-weight:500;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}
+button[data-testid^="stBaseButton-primary"]{background:var(--accent);border:1px solid var(--accent);color:var(--paper)}
+button[data-testid^="stBaseButton-primary"]:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+button[data-testid^="stBaseButton-primary"]:active{background:var(--ink);color:var(--paper)}
+button[data-testid^="stBaseButton-secondary"]{background:transparent;border:1px solid var(--field);color:var(--ink)}
+button[data-testid^="stBaseButton-secondary"]:hover{background:var(--well);border-color:var(--ink);color:var(--ink)}
+button[data-testid^="stBaseButton-tertiary"]{background:transparent;border:0;padding:0 2px;color:var(--ink)}
+button[data-testid^="stBaseButton-tertiary"] p{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.4em}
+button[data-testid^="stBaseButton-tertiary"]:hover{color:var(--ink);background:transparent}
+button[data-testid^="stBaseButton-tertiary"]:hover p{text-decoration-thickness:2px}
+.stButton button:disabled,.stFormSubmitButton button:disabled,.stDownloadButton button:disabled{background:var(--well)!important;border-color:var(--well)!important;color:var(--ink-3)!important;cursor:not-allowed}
+button[data-testid^="stBaseButton-tertiary"]:disabled{background:transparent!important}
+.st-key-hist_delete button p{color:var(--critical)}
+.st-key-dlg_delete button{background:var(--critical)!important;border-color:var(--critical)!important;color:var(--paper)!important}
+.st-key-dlg_delete button:hover{background:var(--ink)!important;border-color:var(--ink)!important}
+
+/* Text fields: the message box uses the monospace font on a light "sheet" background with a darker border. */
+.stTextArea textarea{font-family:var(--mono)!important;font-size:.9375rem!important;line-height:1.75!important;color:var(--ink);background:var(--sheet)}
+/* Streamlit 1.67: text widgets are [data-testid$="RootElement"]; selects still use baseweb */
+[data-testid="stTextAreaRootElement"],[data-testid="stTextInputRootElement"],.stSelectbox [data-baseweb="select"]>div{border:1px solid var(--field)!important;border-radius:2px!important;background:var(--sheet)!important}
+[data-testid="stTextAreaRootElement"]:focus-within,[data-testid="stTextInputRootElement"]:focus-within,.stSelectbox [data-baseweb="select"]>div:focus-within{border-color:var(--ink)!important;box-shadow:0 0 0 1px var(--ink)!important}
+[data-testid="stTextAreaRootElement"] *,[data-testid="stTextInputRootElement"] *{background:transparent}
+.stTextArea textarea::placeholder,.stTextInput input::placeholder{color:var(--ink-2);opacity:1}
+.stTextInput input{font-family:var(--mono);font-size:.875rem}
+[data-testid="InputInstructions"]{font-family:var(--mono);font-size:.75rem;color:var(--ink-2)}
+
+/* Segmented controls (Streamlit 1.67 renders them as a radiogroup of buttons with aria-checked).
+   The input-type picker and the graph/table switch fill the selected option with ink. The top navigation ("nav")
+   looks like plain text links with a line under the current page. */
+[data-testid="stButtonGroup"] [role="radiogroup"] button{border-radius:2px;box-shadow:none;transition:none}
+[data-testid="stButtonGroup"] [role="radiogroup"] button p{font-family:var(--mono);font-size:.8125rem;font-weight:500}
+.st-key-input_type [role="radiogroup"] button,.st-key-netview [role="radiogroup"] button{background:transparent;border-color:var(--field);color:var(--ink-2)}
+.st-key-input_type [role="radiogroup"] button:hover,.st-key-netview [role="radiogroup"] button:hover{background:var(--well);color:var(--ink)}
+.st-key-input_type [role="radiogroup"] button[aria-checked="true"],.st-key-netview [role="radiogroup"] button[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.st-key-input_type [role="radiogroup"] button[aria-checked="true"] p,.st-key-netview [role="radiogroup"] button[aria-checked="true"] p{color:var(--paper)}
+.st-key-nav{align-self:flex-end}
+.st-key-nav [role="radiogroup"]{gap:0}
+.st-key-nav [role="radiogroup"] button{background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;min-height:40px;padding:0 2px;margin-left:24px}
+.st-key-nav [role="radiogroup"] button p{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.st-key-nav [role="radiogroup"] button:hover p{color:var(--ink)}
+.st-key-nav [role="radiogroup"] button[aria-checked="true"]{border-bottom-color:var(--ink)!important}
+.st-key-nav [role="radiogroup"] button[aria-checked="true"] p{color:var(--ink)}
+
+/* Expanders (collapsible sections): thin lines above and below instead of a box. */
+[data-testid="stExpander"] details{border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);border-radius:0;background:transparent}
+[data-testid="stExpander"] summary{padding-left:0;padding-right:0}
+[data-testid="stExpander"] summary p{font-family:var(--mono);font-weight:500;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+[data-testid="stExpander"] summary:hover p{color:var(--ink)}
+[data-testid="stExpanderDetails"]{padding-left:0;padding-right:0}
+
+/* Tabs: uppercase monospace labels with an ink line under the selected tab.
+   Streamlit 1.67 renders react-aria tabs: [role=tablist] > [data-testid=stTab][aria-selected] */
+[data-testid="stTabs"] [role="tablist"]{gap:24px;border-bottom:1px solid var(--rule)}
+[data-testid="stTab"]{padding-left:0;padding-right:0}
+[data-testid="stTab"] p{font-family:var(--mono);font-weight:500;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+[data-testid="stTab"][aria-selected="true"] p,[data-testid="stTab"]:hover p{color:var(--ink)}
+[data-testid="stTab"] .react-aria-SelectionIndicator{background-color:var(--ink)!important;height:2px}
+
+/* Minimum 24×24 targets for Streamlit's small built-in controls (WCAG 2.5.8), so they are easy to click or tap. */
+[data-testid="stTooltipHoverTarget"] button,[data-testid="stTooltipHoverTarget"] [role="button"]{min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center}
+[data-testid="stTabsScrollRight"],[data-testid="stTabsScrollLeft"]{min-width:28px!important}
+[data-testid="stToast"] button{min-width:24px;min-height:24px}
+
+/* Dialog (pop-up window) and toast (short confirmation message): square corners; the toast is ink and sits at
+   the bottom. */
+[role="dialog"]{border-radius:2px!important;background:var(--sheet)!important;box-shadow:0 12px 32px rgba(22,20,15,.18)!important}
+[data-testid="stToastContainer"]{top:auto!important;bottom:24px!important}   /* keep clear of the top navigation */
+[data-testid="stToast"]{background:var(--ink)!important;color:var(--paper)!important;border-radius:2px!important}
+[data-testid="stToast"] p{color:var(--paper)!important;font-family:var(--mono);font-size:.8125rem}
+
+/* ---------------------------------------------------------------- Components (.ss root) */
+/* Everything below styles the HTML that ui/components.py builds. Base text, lists, links and a few shared helpers:
+   .sr-only hides text visually but keeps it for screen readers; .ss-label is the small uppercase label style. */
+div.ss{font-family:var(--serif);color:var(--ink)}
+div.ss p,div.ss ul,div.ss ol,div.ss dl,div.ss figure,div.ss h1,div.ss h2,div.ss h3,div.ss table{margin:0;padding:0}
+div.ss ul,div.ss ol{list-style:none}
+div.ss a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
+div.ss a:hover{text-decoration-thickness:2px}
+.ss .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ss .ss-label{font-family:var(--mono);font-weight:500;font-size:.75rem;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.ss .ss-data{font-family:var(--mono);font-size:.875em;overflow-wrap:anywhere}
+.ss .ss-num{font-weight:600;font-variant-numeric:lining-nums tabular-nums}
+.ss .ss-caption{font-size:.875rem;line-height:1.45;color:var(--ink-2);margin-top:14px;max-width:62ch}
+.ss .ss-sub{font-size:.9375rem;line-height:1.5;color:var(--ink-2);margin-top:8px}
+.ss .ss-g{display:inline-block;flex:none;vertical-align:baseline}
+
+/* Tones: text colours for statuses (ok = green, warn = amber, accent = red, critical = dark red, info = blue). */
+.ss .t-ok{color:var(--ok)} .ss .t-warn{color:var(--warn)} .ss .t-accent{color:var(--accent)} .ss .t-critical{color:var(--critical)}
+.ss .t-info{color:var(--info)} .ss .t-ink{color:var(--ink)} .ss .t-ink2{color:var(--ink-2)} .ss .t-ink3{color:var(--ink-3)}
+
+/* Status mark: a small glyph plus a word (for example "Verified"), so colour is never the only signal. */
+.ss .ss-mark{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-weight:500;font-size:.8125rem;letter-spacing:.02em;line-height:1.4;white-space:nowrap}
+
+/* Wordmark (the "ScamSentry" name at the top) and the thin horizontal lines between sections. */
+.ss .ss-wordmark{font-family:var(--serif);font-size:1.625rem;font-weight:600;letter-spacing:-.02em;line-height:1;text-decoration:none!important;color:var(--ink)}
+.ss .ss-wordmark i{font-weight:500}
+.ss .ss-wordmark small{font-family:var(--mono);font-size:.68rem;font-weight:500;letter-spacing:.08em;color:var(--ink-2);margin-left:2px;vertical-align:.4em}
+.ss .ss-wordmark.is-small{font-size:1.25rem}
+.ss .ss-rule{border-top:1px solid var(--rule);height:0}
+.ss .ss-rule.top{margin:-4px 0 8px}
+.ss .ss-rule.sec{margin-top:clamp(48px,6vw,88px);scroll-margin-top:72px}
+
+/* Page headings: large serif titles with a softer introduction line underneath. */
+.ss.ss-pagehead{margin:clamp(24px,4vw,56px) 0 28px}
+.ss .ss-display{font-family:var(--serif);font-weight:500;font-size:clamp(2.5rem,5vw,4rem);line-height:1;letter-spacing:-.02em;margin-top:12px;color:var(--ink)}
+.ss .ss-h1{font-family:var(--serif);font-weight:500;font-size:2.25rem;line-height:1.1;letter-spacing:-.015em;margin-top:10px;color:var(--ink)}
+.ss .ss-intro{font-size:1.25rem;line-height:1.45;color:var(--ink-2);margin-top:14px;max-width:46em}
+.ss.ss-sechead .ss-h2{font-family:var(--serif);font-weight:500;font-size:1.75rem;line-height:1.15;letter-spacing:-.01em;margin-top:10px;color:var(--ink)}
+.ss .ss-h3{font-family:var(--serif);font-weight:600;font-size:1.1875rem;line-height:1.3;letter-spacing:-.005em;color:var(--ink)}
+
+/* Investigate page: helper text, field error messages, the "What happens next" strip and the recent-cases list. */
+.ss .ss-helper{font-size:.9375rem;color:var(--ink-2);margin:2px 0 6px}
+.ss .ss-field-error{font-size:.9375rem;line-height:1.5;display:flex;gap:8px;align-items:baseline}
+.ss .ss-field-error .ss-g{transform:translateY(1px)}
+.ss .ss-next{border-top:1px solid var(--rule);padding-top:16px;margin-top:40px;display:flex;flex-wrap:wrap;gap:8px 32px;align-items:baseline}
+.ss .ss-next ol{display:flex;flex-wrap:wrap;gap:6px 22px}
+.ss .ss-next li{font-size:1rem}
+.ss .ss-next .n{font-family:var(--mono);font-size:.75rem;color:var(--ink-2);margin-right:6px}
+.ss.ss-recent-head{border-top:1px solid var(--rule);padding-top:16px;margin-top:28px}
+.ss .ss-recent{display:grid;grid-template-columns:190px 190px minmax(0,1fr) auto;gap:4px 20px;align-items:baseline;font-size:1rem;padding:6px 0}
+
+/* Case log: the live list of the six steps while an investigation runs (number, step, message, time taken). */
+.ss .ss-log{border-top:1px solid var(--rule);padding-top:14px;margin-top:22px}
+.ss .ss-log ol{margin-top:10px}
+.ss .ss-log li{display:grid;grid-template-columns:32px 210px minmax(0,1fr) 64px;gap:4px 16px;align-items:baseline;padding:9px 0;border-top:1px solid var(--rule);font-size:1rem}
+.ss .ss-log li:first-child{border-top:0}
+.ss .ss-log .n,.ss .ss-log .ms{font-family:var(--mono);font-size:.75rem;color:var(--ink-2)}
+.ss .ss-log .ms{text-align:right}
+.ss .ss-log .msg{display:inline-flex;gap:8px;align-items:baseline;font-family:var(--mono);font-size:.8125rem;overflow-wrap:anywhere}
+.ss .ss-log .msg > span{color:var(--ink)}
+.ss .ss-log li.st-waiting .agent{color:var(--ink-2)}
+.ss .ss-log li.st-running .agent{font-weight:600}
+
+/* Case header and verdict: the big risk level (Critical is a filled dark-red block), what it means, the confidence
+   bars, the first recommended step and the summary (an AI-written summary is set in italics). */
+.ss .ss-casemeta{font-size:.9375rem;color:var(--ink-2);text-align:right}
+.ss .ss-verdict{margin-top:clamp(20px,3vw,40px);max-width:62rem}
+.ss .ss-verdict-level{font-family:var(--serif);font-weight:500;font-size:clamp(2.75rem,6vw,4.5rem);line-height:1;letter-spacing:-.025em;margin-top:8px}
+.ss .ss-verdict-level.is-filled{display:inline-block;background:var(--critical);color:var(--paper);padding:.08em .22em .12em}
+.ss .ss-verdict-meaning{font-size:1.125rem;color:var(--ink-2);margin-top:12px}
+.ss .ss-verdict-facts{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-family:var(--mono);font-size:.8125rem;margin-top:14px}
+.ss .ss-verdict-facts .sep{color:var(--ink-3)}
+.ss .ss-confwrap{display:inline-flex;align-items:center;gap:8px}
+.ss .ss-conf{display:inline-flex;gap:3px}
+.ss .ss-conf i{display:block;width:12px;height:5px;border:1px solid var(--ink)}
+.ss .ss-conf i.on{background:var(--ink)}
+.ss .ss-firststep{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:baseline;margin-top:22px;padding:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);max-width:62ch}
+.ss .ss-firststep p:last-child{font-size:1.0625rem;line-height:1.5}
+.ss .ss-summary{margin-top:28px;max-width:62ch}
+.ss .ss-lede{font-size:1.25rem;line-height:1.45;margin-top:6px}
+.ss .ss-lede.is-ai{font-style:italic}
+
+/* Alerts: a coloured bar on the left (blue for information, amber for warnings and demo data, red for
+   danger). */
+.ss .ss-alert{border-left:3px solid var(--info);padding:4px 0 4px 16px;margin-top:18px;max-width:62rem}
+.ss .ss-alert.a-warn,.ss .ss-alert.a-synthetic{border-left-color:var(--warn)}
+.ss .ss-alert.a-danger{border-left-color:var(--accent)}
+.ss .ss-alert.a-info .ss-label{color:var(--info)} .ss .ss-alert.a-warn .ss-label,.ss .ss-alert.a-synthetic .ss-label{color:var(--warn)}
+.ss .ss-alert.a-danger .ss-label{color:var(--accent)}
+.ss .ss-alert-body{font-size:1rem;line-height:1.5;margin-top:2px}
+
+/* "Seen before" box (earlier cases that share details with this one) and the in-page contents links. */
+.ss .ss-seen{border-left:3px solid var(--warn);padding:4px 0 4px 16px;margin-top:22px}
+.ss .ss-seen .ss-label{color:var(--warn)}
+.ss .ss-seen-title{font-size:1.0625rem;margin-top:2px}
+.ss .ss-seen li{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;padding:6px 0;font-size:.9375rem}
+.ss .ss-matched{color:var(--ink-2)}
+.ss .ss-contents{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;margin-top:30px;padding-top:14px;border-top:1px solid var(--rule)}
+.ss .ss-contents a{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;text-underline-offset:.4em}
+
+/* Recommended actions: a numbered list. */
+.ss .ss-actions li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--rule)}
+.ss .ss-actions li:first-child{border-top:0;padding-top:4px}
+.ss .ss-actions .n{font-family:var(--mono);font-size:.875rem;color:var(--ink-2);padding-top:2px}
+.ss .ss-actions p{font-size:1.0625rem;line-height:1.55;max-width:62ch}
+
+/* Annotated message: the submitted text with suspicious phrases underlined in red, small footnote numbers and the
+   matching notes underneath. Also the "Found in the text" list of extracted details. */
+.ss .ss-figure{max-width:72ch}
+.ss .ss-fighead{display:flex;justify-content:space-between;gap:16px}
+.ss .ss-specimen{font-family:var(--mono);font-size:.9375rem;line-height:1.75;margin-top:14px;overflow-wrap:anywhere}
+.ss .ss-hit{background-image:linear-gradient(var(--accent),var(--accent));background-repeat:no-repeat;background-position:0 94%;background-size:100% 2px}
+.ss .ss-fn{font-family:var(--mono);font-size:.68em;font-weight:500;line-height:0;margin-left:1px;color:var(--accent)}
+.ss .ss-fn a{color:var(--accent)!important;text-decoration:none!important}
+.ss .ss-notes{margin-top:22px;display:grid;gap:10px}
+.ss .ss-notes li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px}
+.ss .ss-notes .n{font-family:var(--mono);font-size:.8125rem;font-weight:500;color:var(--accent);padding-top:2px}
+.ss .ss-note-title{font-size:1.0625rem;font-weight:600;display:flex;justify-content:space-between;gap:16px}
+.ss .ss-w{font-family:var(--mono);font-weight:500;font-size:.8125rem;color:var(--ink-2);white-space:nowrap;padding-top:2px}
+.ss figcaption{font-size:.875rem;color:var(--ink-2);margin-top:16px}
+.ss .ss-found{margin-top:30px;border-top:1px solid var(--rule);padding-top:14px;max-width:72ch}
+.ss .ss-dl{display:grid;grid-template-columns:140px minmax(0,1fr);gap:0 20px;margin-top:8px}
+.ss .ss-dl dt,.ss .ss-dl dd{padding:7px 0;border-top:1px solid var(--rule);font-size:1rem;margin:0}
+.ss .ss-dl dt:first-of-type,.ss .ss-dl dt:first-of-type + dd{border-top:0}
+.ss .ss-dl dt{color:var(--ink-2)}
+.ss .ss-dl dd.ss-data{font-size:.875rem}
+
+/* The one motion on the case file: the red underline "draws" itself and the notes fade in, only the first time a new
+   case is shown. It is switched off for people whose system asks for reduced motion. */
+@keyframes ss-pen{from{background-size:0 2px}}
+@keyframes ss-fade{from{opacity:0;transform:translateY(4px)}}
+.ss .ss-anim .ss-hit{animation:ss-pen .45s cubic-bezier(.65,0,.25,1) var(--d,0s) both}
+.ss .ss-anim .ss-fn,.ss .ss-anim .ss-notes li{animation:ss-fade .35s ease-out var(--d,0s) both}
+@media (prefers-reduced-motion:reduce){.ss .ss-anim *{animation:none!important}}
+
+/* Score ledger: the table of indicators with their weights, basis and evidence IDs. Rows that lower the score are
+   green and the total sits in the footer; clicking a row name opens its explanation. The Method page reuses this
+   table style for the weights (.ss-weights) and the risk levels (.ss-levels). */
+.ss .ss-ledger{width:100%;border-collapse:collapse;font-size:1rem;border:0}
+.ss .ss-ledger tr{border:0;background:transparent}
+.ss .ss-ledger th{font-family:var(--mono);font-weight:500;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);text-align:left;padding:0 12px 10px 0;border:0;border-bottom:1px solid var(--rule);background:transparent}
+.ss .ss-ledger td{padding:12px 12px 12px 0;border:0;border-bottom:1px solid var(--rule);vertical-align:top;background:transparent}
+.ss .ss-ledger td.w,.ss .ss-ledger th.w{width:64px;text-align:right;padding-right:20px;font-variant-numeric:lining-nums tabular-nums}
+.ss .ss-ledger td.w{font-family:var(--serif);font-weight:500;font-size:1.25rem;line-height:1.2}
+.ss .ss-ledger td.basis,.ss .ss-ledger td.ev{font-family:var(--mono);font-size:.8125rem;color:var(--ink-2);overflow-wrap:anywhere}
+.ss .ss-ledger td.basis{width:150px}.ss .ss-ledger td.ev{width:90px}
+.ss .ss-cq{container-type:inline-size}
+.ss .ss-ledger tr.is-pos td.w{color:var(--ok)}
+.ss .ss-ledger tbody tr.is-pos:first-of-type td,.ss .ss-ledger tr:not(.is-pos) + tr.is-pos td{border-top:1px solid var(--ink-3)}
+.ss .ss-ledger tfoot td{border-bottom:0;border-top:1px solid var(--ink);padding-top:14px;font-family:var(--mono);font-size:.8125rem;color:var(--ink-2)}
+.ss .ss-ledger tfoot td.w{font-family:var(--serif);font-size:2rem;font-weight:500;color:var(--ink);line-height:1}
+.ss .ss-ledger details summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline}
+.ss .ss-ledger details summary::-webkit-details-marker{display:none}
+.ss .ss-ledger details summary .name{font-weight:600;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:.3em}
+.ss .ss-ledger details[open] summary .name{text-decoration-color:var(--ink)}
+.ss .ss-ledger details p{font-size:.9375rem;line-height:1.5;color:var(--ink-2);margin-top:8px;max-width:62ch}
+.ss .ss-ledger details p.meta{font-family:var(--mono);font-size:.75rem}
+.ss .ss-n{font-family:var(--mono);font-size:.75rem;color:var(--ink-2);min-width:14px}
+.ss .ss-evlink{font-family:var(--mono)}
+.ss .ss-weights{margin-bottom:24px}
+.ss .ss-weights td:last-child{width:auto}
+.ss .ss-levels td:first-child{width:220px}
+
+/* Identity checks: the check name on the left, its status and explanation on the right. */
+.ss .ss-check{display:grid;grid-template-columns:minmax(140px,1fr) minmax(0,2.4fr);gap:6px 24px;padding:16px 0;border-top:1px solid var(--rule)}
+.ss .ss-check:first-child{border-top:0;padding-top:4px}
+.ss .ss-check-k{font-weight:600;font-size:1.0625rem}
+.ss .ss-check-v p{font-size:.9375rem;line-height:1.5;margin-top:6px;max-width:62ch;overflow-wrap:anywhere}
+.ss .ss-check .ss-mark{white-space:normal}
+.ss .ss-check-v p.meta{font-family:var(--mono);font-size:.75rem;color:var(--ink-2)}
+
+/* Facts 2×2: four boxes that keep verified facts, the sender's claims, AI interpretations (in italics) and missing
+   information apart. */
+.ss .ss-facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--rule)}
+.ss .ss-factcell li{overflow-wrap:anywhere}
+.ss .ss-factcell{padding:16px 24px 20px 0;border-bottom:1px solid var(--rule)}
+.ss .ss-factcell:nth-child(2n){padding-left:24px;border-left:1px solid var(--rule)}
+.ss .ss-factcell ul{margin-top:8px}
+.ss .ss-factcell li{font-size:.9375rem;line-height:1.5;padding:4px 0 4px 14px;position:relative}
+.ss .ss-factcell li:before{content:"";position:absolute;left:0;top:.8em;width:5px;height:1px;background:var(--ink-2)}
+.ss .ss-factcell ul.is-ai li{font-style:italic}
+
+/* Evidence: each web source with its title, details line and quoted snippet; the You.com brief and its citations;
+   and the domain reports. */
+.ss .ss-ev{padding:18px 0;border-top:1px solid var(--rule);scroll-margin-top:72px}
+.ss .ss-ev:first-child{border-top:0;padding-top:6px}
+.ss .ss-ev-title{font-size:1.1875rem;font-weight:600;line-height:1.3;display:flex;gap:12px;align-items:baseline}
+.ss .ss-evid{font-weight:500;color:var(--ink-2)}
+.ss .ss-ext{font-family:var(--mono);font-size:.8em;margin-left:4px}
+.ss .ss-ev-meta{font-family:var(--mono);font-size:.75rem;color:var(--ink-2);margin-top:6px;line-height:1.6}
+.ss .ss-snip{margin-top:10px;border-left:2px solid var(--rule);padding-left:14px;max-width:72ch}
+.ss .ss-snip .ss-specimen{font-size:.875rem;margin-top:4px;color:var(--ink)}
+.ss .ss-brief{max-width:62ch}
+.ss .ss-cites{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.ss .ss-cite{font-family:var(--mono);font-size:.8125rem}
+.ss .ss-domain{padding:14px 0;border-top:1px solid var(--rule)}
+.ss .ss-domain:first-child{border-top:0}
+.ss .ss-flags li,.ss .ss-bullets li,.ss .ss-safety li{font-size:.9375rem;line-height:1.5;padding:3px 0 3px 14px;position:relative}
+.ss .ss-flags li:before,.ss .ss-bullets li:before,.ss .ss-safety li:before{content:"";position:absolute;left:0;top:.8em;width:5px;height:1px;background:var(--ink-2)}
+
+/* Figures line: a row of big numbers with small labels underneath. */
+.ss .ss-figures{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.ss .ss-fig{padding:14px 28px 14px 0;margin-right:28px;border-right:1px solid var(--rule)}
+.ss .ss-fig:last-child{border-right:0}
+.ss .ss-fig b{display:block;font-family:var(--serif);font-weight:500;font-size:2rem;line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.ss .ss-fig span{display:block;font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-top:6px}
+
+/* Empty state: the message shown when there is nothing to list yet. */
+.ss .ss-empty{padding:8px 0}
+.ss .ss-empty-text{font-size:1.125rem}
+.ss .ss-empty-hint{font-size:.9375rem;color:var(--ink-2);margin-top:4px}
+
+/* Sidebar: the System panel (which services are on) and the Safety notes. */
+.ss .ss-sys{margin:8px 0 4px}
+.ss .ss-sysrow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--rule);font-size:.9375rem}
+.ss .ss-sysrow:first-child{border-top:0}
+.ss .ss-sysrow .ss-mark{white-space:normal;text-align:right;align-items:baseline}
+.ss .ss-sysrow .ss-mark .ss-g{transform:translateY(1px)}
+.ss.ss-sidelabel{margin-top:22px}
+.ss .ss-safety{margin-top:6px}
+
+/* Method page: the step-by-step explanation and the graph legend. */
+.ss .ss-steps .ss-step{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 24px;padding:18px 0;border-top:1px solid var(--rule)}
+.ss .ss-steps .ss-step:first-child{border-top:0;padding-top:4px}
+.ss .ss-steps .ss-step p:not(.ss-label){font-size:1rem;line-height:1.55;margin-top:6px;max-width:62ch}
+.ss .ss-steps .ss-label{padding-top:5px}
+.ss .ss-legend ul{display:flex;flex-wrap:wrap;gap:6px 22px;margin:8px 0 18px}
+.ss .ss-legend li{display:inline-flex;gap:8px;align-items:center;font-size:.9375rem}
+.ss .ss-line{display:inline-block;width:26px;border-top:2px solid currentColor}
+
+/* ---------------------------------------------------------------- Responsive */
+/* Narrow layouts: tables and grids stack into one column. The @container block reacts to the width of the box that
+   holds the score ledger or the checks (.ss-cq); the two @media blocks react to the screen width (900px and 640px). */
+@container (max-width:560px){
+  .ss-ledger thead{display:none}
+  .ss-ledger tr{display:grid;grid-template-columns:64px minmax(0,1fr);border-bottom:1px solid var(--rule)}
+  .ss-ledger td{border-bottom:0;padding:10px 8px 2px 0}
+  .ss-ledger td.w{grid-row:1 / span 3;padding-right:16px}
+  .ss-ledger td.basis,.ss .ss-ledger td.ev{grid-column:2;padding-top:0;white-space:normal}
+  .ss-ledger td.ev{padding-bottom:10px}
+  .ss-ledger tfoot tr{border-bottom:0}
+  .ss-ledger tfoot td{border-top:0}
+  .ss-ledger tfoot tr{border-top:1px solid var(--ink)  .ss-check{grid-template-columns:1fr}
+  .ss-facts{grid-template-columns:minmax(0,1fr)}
+  .ss-factcell:nth-child(2n){padding-left:0;border-left:0}
+}
+}
+
+@media (max-width:900px){
+  .ss .ss-log li{grid-template-columns:28px minmax(0,1fr) 56px}
+  .ss .ss-log .agent{grid-column:2}
+  .ss .ss-log .msg{grid-column:2 / 4;grid-row:2}
+  .ss .ss-log .ms{grid-column:3;grid-row:1}
+  .ss .ss-recent{grid-template-columns:1fr auto}
+  .ss .ss-casemeta{text-align:left}
+}
+@media (max-width:640px){
+  [data-testid="stMainBlockContainer"]{padding-top:1.25rem}
+  .st-key-nav{align-self:flex-start}
+  .st-key-nav [role="radiogroup"] button{margin-left:0;margin-right:20px}
+  .ss .ss-weights tr,.ss .ss-levels tr{grid-template-columns:52px minmax(0,1fr)}
+  .ss .ss-levels tr{grid-template-columns:1fr}
+  .ss .ss-check{grid-template-columns:1fr}
+  .ss .ss-facts{grid-template-columns:1fr}
+  .ss .ss-factcell:nth-child(2n){padding-left:0;border-left:0}
+  .ss .ss-dl{grid-template-columns:96px minmax(0,1fr)}
+  .ss .ss-firststep{grid-template-columns:1fr}
+  .ss .ss-steps .ss-step{grid-template-columns:1fr}
+  .ss .ss-fig{padding-right:18px;margin-right:18px}
+  .ss .ss-fig b{font-size:1.625rem}
+}

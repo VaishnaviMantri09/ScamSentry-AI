@@ -1,0 +1,13 @@
+# In plain words: the Python packages the app needs. Install them with: pip install -r requirements.txt
+# Runtime dependencies (version ranges; there is no lock file).
+# Floors: the app uses Streamlit features (theme.fontFaces, deferred download data, st.iframe fallback, segmented
+# controls) from recent releases, so the Streamlit floor is the tested version. Upper bounds stop a new major
+# version from installing untested.
+streamlit>=1.67,<2      # the web app framework: pages, buttons, text boxes
+pydantic>=2.6,<3        # typed data models passed between the investigation steps
+networkx>=3.2,<4        # builds the entity network graph
+pandas>=2.1,<4          # tables shown in the app
+requests>=2.31,<3       # HTTP calls to You.com and the RDAP registry
+python-dotenv>=1.0,<2   # reads settings from the local .env file
+fpdf2>=2.7.9,<3         # creates the PDF report
+anthropic>=2.12,<3      # Claude client; only used when ANTHROPIC_API_KEY is set
